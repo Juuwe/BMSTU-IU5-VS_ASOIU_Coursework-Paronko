@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 
-module tb_task3;
+module tb_task3 #(
+    parameter ROM_FILE = "programs/task3.hex"
+);
 
     reg         clk;
     reg         reset;
@@ -15,9 +17,10 @@ module tb_task3;
     integer checks;
     integer errors;
     integer cycles;
+    integer i;
 
     soc_top #(
-        .ROM_FILE("programs/task3.hex"),
+        .ROM_FILE(ROM_FILE),
         .RAM_FILE("programs/task3.ram.hex")
     ) dut (
         .clk(clk),
@@ -124,6 +127,77 @@ module tb_task3;
         check_ram(10'h003, 16'h0000);
         check_ram(10'h004, 16'h0005);
         check_ram(10'h0FF, 16'h0005);
+
+        // Пустой массив: ни одна ячейка данных не меняется.
+        reset = 1'b1;
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        dut.u_mem.u_ram.mem[0] = 16'h1234;
+        dut.u_mem.u_ram.mem[1] = 16'h1234;
+        dut.u_mem.u_ram.mem[255] = 0;
+        reset = 1'b0;
+        cycles = 0;
+        while ((halt !== 1'b1) && (cycles < 1000)) begin
+            @(posedge clk);
+            cycles = cycles + 1;
+        end
+        #1;
+        checks = checks + 1;
+        if (halt !== 1'b1) begin
+            errors = errors + 1;
+            $display("FAIL TASK3 empty: timeout");
+        end
+        check_ram(0, 16'h1234);
+        check_ram(1, 16'h1234);
+        check_ram(255, 0);
+
+        // Один элемент остаётся без изменений.
+        reset = 1'b1;
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        dut.u_mem.u_ram.mem[0] = 16'h9876;
+        dut.u_mem.u_ram.mem[1] = 16'h9876;
+        dut.u_mem.u_ram.mem[255] = 1;
+        reset = 1'b0;
+        cycles = 0;
+        while ((halt !== 1'b1) && (cycles < 1000)) begin
+            @(posedge clk);
+            cycles = cycles + 1;
+        end
+        #1;
+        checks = checks + 1;
+        if (halt !== 1'b1) begin
+            errors = errors + 1;
+            $display("FAIL TASK3 single: timeout");
+        end
+        check_ram(0, 16'h9876);
+        check_ram(1, 16'h9876);
+        check_ram(255, 1);
+
+        // Максимальная длина: повторяющиеся пары, в том числе нули.
+        reset = 1'b1;
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        for (i = 0; i < 255; i = i + 1)
+            dut.u_mem.u_ram.mem[i] = i / 2;
+        dut.u_mem.u_ram.mem[255] = 255;
+        dut.u_mem.u_ram.mem[256] = 16'hbeef;
+        reset = 1'b0;
+        cycles = 0;
+        while ((halt !== 1'b1) && (cycles < 20000)) begin
+            @(posedge clk);
+            cycles = cycles + 1;
+        end
+        #1;
+        checks = checks + 1;
+        if (halt !== 1'b1) begin
+            errors = errors + 1;
+            $display("FAIL TASK3 maximum: timeout");
+        end
+        for (i = 0; i < 255; i = i + 1)
+            check_ram(i, (i % 2 == 0) ? i / 2 : 0);
+        check_ram(255, 255);
+        check_ram(256, 16'hbeef);
 
         if (errors == 0)
             $display("PASS tb_task3: %0d checks, %0d cycles", checks, cycles);
