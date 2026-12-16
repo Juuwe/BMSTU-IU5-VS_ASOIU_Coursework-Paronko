@@ -31,7 +31,7 @@
 
 **Уже решена:** сборка и верификация процессорного ядра на Verilog и выполнение программы варианта в машинных кодах. В проекте есть модули `ALU`, `Register_File`, `Control_Unit`, `Program_Counter`, `Memory_Top`, `CPU_Core`, `soc_top`, автоматические тестбенчи и `tb_task3`.
 
-**Предстоит:** разработка ассемблера и toolchain, подключение MMIO-периферии, реализация BCD-счётчика и Pong, создание интерактивного моста.
+**Реализован:** ассемблер и сборка программы №23 из исходного текста. **Реализован:** BCD-счётчик и его MMIO. **Реализованы:** игровые регистры и `COLLISION_CHK`. **Реализованы:** прошивка Pong и терминальный мост. **Предстоит:** живая демонстрация, временной анализ для выбранной FPGA и итоговый отчёт.
 
 ## Документация и результаты
 
@@ -45,4 +45,9 @@
 | Быстрый просмотр `tb_soc` | [PNG](docs/waveforms/tb_soc-zoom.png) |
 | Тесты | [docs/04-verification.md](docs/04-verification.md) · [tb/](tb/) |
 | Программы | [docs/05-programs.md](docs/05-programs.md) · [programs/task3.hex](programs/task3.hex) |
+| Веб-демонстрация | [docs/13-web.md](docs/13-web.md) · запуск `make web` |
+| Pong | [docs/11-pong.md](docs/11-pong.md) |
+| BCD Counter | [docs/09-bcd.md](docs/09-bcd.md) |
+| Ассемблер | [docs/08-assembler.md](docs/08-assembler.md) |
+| План работы | [docs/07-roadmap.md](docs/07-roadmap.md) |
 | Сборка | [docs/06-build.md](docs/06-build.md) |
