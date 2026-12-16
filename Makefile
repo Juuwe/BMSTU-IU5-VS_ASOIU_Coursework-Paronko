@@ -2,12 +2,15 @@ IVERILOG ?= iverilog
 VVP      ?= vvp
 VERILATOR?= verilator
 YOSYS    ?= yosys
+VIVADO   ?= vivado
+CLOCK_PERIOD_NS ?= 20
+FPGA_PART ?= xc7a100tcsg324-1
 PYTHON   ?= python3
 SIMDIR   := sim_build
 RTL      := $(wildcard rtl/*.v)
 TB       := $(wildcard tb/tb_*.v)
 
-.PHONY: all test test-assembler lint clean pong synth web
+.PHONY: all test test-assembler lint clean pong synth timing web
 
 all: test
 
@@ -83,6 +86,9 @@ test: $(SIMDIR)/tb_alu.vvp $(SIMDIR)/tb_register_file.vvp $(SIMDIR)/tb_memory.vv
 synth: $(SIMDIR)/pong.hex $(SIMDIR)/pong.ram.hex
 	$(YOSYS) -Q -T -s synth/xc7.ys > $(SIMDIR)/synth-xc7.log
 	@tail -n 40 $(SIMDIR)/synth-xc7.log
+
+timing: $(SIMDIR)/pong.hex $(SIMDIR)/pong.ram.hex
+	$(PYTHON) synth/timing_sweep.py --vivado "$(VIVADO)" --period-ns "$(CLOCK_PERIOD_NS)" --part "$(FPGA_PART)"
 
 lint:
 	$(VERILATOR) --lint-only -Wall -Wno-DECLFILENAME --top-module bcd_soc $(RTL)

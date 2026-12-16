@@ -52,6 +52,7 @@ PASS tb_pong
 | [11-pong.md](11-pong.md) | правила, управление и запуск игры |
 | [12-readiness.md](12-readiness.md) | проверка требований и оставшиеся пункты к защите |
 | [13-web.md](13-web.md) | локальная веб-демонстрация и интерактивная схема |
+| [14-vivado-timing.md](14-vivado-timing.md) | Vivado: трассировка, ограничения и поиск периода |
 | [waveforms/README.md](waveforms/README.md) | временные диаграммы: PNG-превью и VCD |
 
 ## Схема архитектуры
