@@ -49,6 +49,7 @@ module Control_Unit(
     localparam [4:0] S_HALT       = 5'd25;
     localparam [4:0] S_FETCH_WAIT = 5'd26;
     localparam [4:0] S_LOAD_WAIT  = 5'd27;
+    localparam [4:0] S_COLLISION = 5'd28;
 
     localparam [4:0] OP_HALT = 5'h00;
     localparam [4:0] OP_ADD  = 5'h01;
@@ -70,7 +71,7 @@ module Control_Unit(
     localparam [4:0] OP_XORI = 5'h11;
     localparam [4:0] OP_CMPI = 5'h12;
     localparam [4:0] OP_NOP  = 5'h13;
-    localparam [4:0] OP_COLLISION_CHK = 5'h1F; // семантика будет добавлена позже
+    localparam [4:0] OP_COLLISION_CHK = 5'h1F;
 
     localparam [2:0] ALU_ADD = 3'd0;
     localparam [2:0] ALU_SUB = 3'd1;
@@ -78,6 +79,7 @@ module Control_Unit(
     localparam [2:0] ALU_OR  = 3'd3;
     localparam [2:0] ALU_XOR = 3'd4;
     localparam [2:0] ALU_NOT = 3'd5;
+    localparam [2:0] ALU_COLLISION = 3'd6;
 
     reg [4:0] state_q;
     reg [4:0] next_state;
@@ -120,13 +122,13 @@ module Control_Unit(
                     OP_XORI:  next_state = S_XORI;
                     OP_CMPI:  next_state = S_CMPI;
                     OP_NOP:   next_state = S_NOP;
-                    OP_COLLISION_CHK: next_state = S_HALT; // зарезервировано
+                    OP_COLLISION_CHK: next_state = S_COLLISION;
                     default:  next_state = S_HALT;
                 endcase
             end
 
             S_ADD, S_SUB, S_AND, S_OR, S_XOR, S_NOT,
-            S_CMP, S_ADDI, S_SUBI, S_ANDI, S_ORI, S_XORI, S_CMPI:
+            S_CMP, S_ADDI, S_SUBI, S_ANDI, S_ORI, S_XORI, S_CMPI, S_COLLISION:
                 next_state = S_FETCH;
 
             S_LOAD_ADDR:  next_state = S_LOAD_WAIT;
@@ -213,6 +215,12 @@ module Control_Unit(
                 alu_op = ALU_SUB;
                 z_we   = 1'b1;
                 c_we   = 1'b1;
+            end
+
+            S_COLLISION: begin
+                reg_we = 1'b1;
+                alu_op = ALU_COLLISION;
+                z_we   = 1'b1;
             end
 
             S_ADDI: begin

@@ -1,0 +1,5 @@
+# Оценка ресурсов семейства Xilinx 7-series для SoC с прошивкой Pong.
+read_verilog rtl/*.v
+chparam -set ROM_FILE "sim_build/pong.hex" -set RAM_FILE "sim_build/pong.ram.hex" game_soc
+synth_xilinx -family xc7 -top game_soc
+stat

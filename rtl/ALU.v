@@ -15,6 +15,7 @@ module ALU(
     localparam [2:0] OP_OR  = 3'd3;
     localparam [2:0] OP_XOR = 3'd4;
     localparam [2:0] OP_NOT = 3'd5;
+    localparam [2:0] OP_COLLISION = 3'd6;
 
     reg [16:0] wide;
 
@@ -39,6 +40,7 @@ module ALU(
             OP_OR:  y = a | b;
             OP_XOR: y = a ^ b;
             OP_NOT: y = ~a;
+            OP_COLLISION: y = (a == b) ? 16'd1 : 16'd0;
             default: y = 16'd0;
         endcase
 

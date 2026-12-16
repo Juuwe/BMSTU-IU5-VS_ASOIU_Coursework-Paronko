@@ -66,6 +66,9 @@ module tb_alu;
         // NOT: ~0 = 0xFFFF; ~0xFFFF = 0
         check(3'd5, 16'h0000, 16'h0000, 16'hFFFF, 1'b0, 1'b0);
         check(3'd5, 16'hFFFF, 16'h0000, 16'h0000, 1'b1, 1'b0);
+        check(3'd6, 16'h0000, 16'h0000, 16'h0001, 1'b0, 1'b0);
+        check(3'd6, 16'hffff, 16'hffff, 16'h0001, 1'b0, 1'b0);
+        check(3'd6, 16'h0001, 16'h0009, 16'h0000, 1'b1, 1'b0);
 
         if (errors == 0)
             $display("PASS tb_alu: %0d checks", checks);
